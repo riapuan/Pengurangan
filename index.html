@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Stack: Kotak Pengurangan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .title-font { font-family: 'Fredoka One', cursive; }
+        .game-card {
+            background: white;
+            border-radius: 2.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border: 8px solid #6366f1;
+            position: relative;
+        }
+        .digit-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            gap: 10px;
+            justify-content: end;
+            margin-right: 40px;
+        }
+        .digit-box {
+            width: 60px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 2.5rem;
+            font-family: 'Fredoka One', cursive;
+            color: #1e293b;
+        }
+        .math-line-container {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .math-line {
+            width: 210px;
+            height: 6px;
+            background: #475569;
+            border-radius: 10px;
+            margin-right: 40px;
+        }
+        .minus-sign {
+            position: absolute;
+            left: 140px;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #475569;
+        }
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            gap: 10px;
+            justify-content: end;
+            margin-right: 40px;
+        }
+        .input-box {
+            width: 60px;
+            height: 70px;
+            text-align: center;
+            font-size: 2.5rem;
+            font-family: 'Fredoka One', cursive;
+            background: #e0e7ff;
+            border: 3px solid #6366f1;
+            border-radius: 12px;
+            color: #4338ca;
+            outline: none;
+        }
+        .input-box:focus {
+            background: white;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .nav-btn {
+            padding: 10px 20px;
+            font-weight: 700;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover:not(:disabled) { background: #f1f5f9; }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="game-card">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <button onclick="switchLang()" class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-bold text-[10px] text-slate-600 border border-slate-200">
+                <span id="lang-label">ENGLISH / INDONESIA</span>
+            </button>
+            <div id="lvl-display" class="bg-indigo-600 text-white px-4 py-1.5 rounded-full font-bold title-font text-xs">
+                LEVEL 1 / 35
+            </div>
+        </div>
+
+        <!-- Instruction -->
+        <div class="text-center mb-8">
+            <h2 id="instruct" class="text-slate-700 font-bold">Lengkapi kotak jawaban di bawah:</h2>
+            <div id="diff-tag" class="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mt-1">TINGKAT: SEDANG</div>
+        </div>
+
+        <!-- Vertical Boxed Math -->
+        <div class="flex flex-col">
+            <!-- First Number -->
+            <div id="num1-grid" class="digit-grid mb-3">
+                <div class="digit-box">4</div>
+                <div class="digit-box">5</div>
+                <div class="digit-box">0</div>
+            </div>
+            <!-- Second Number -->
+            <div id="num2-grid" class="digit-grid">
+                <div class="digit-box">1</div>
+                <div class="digit-box">2</div>
+                <div class="digit-box">5</div>
+            </div>
+            <!-- Line & Sign -->
+            <div class="math-line-container">
+                <span class="minus-sign">−</span>
+                <div class="math-line"></div>
+            </div>
+            <!-- Answer Inputs -->
+            <div class="input-grid">
+                <input type="text" maxlength="1" id="ans-1" class="input-box" oninput="moveNext(this, 'ans-2')">
+                <input type="text" maxlength="1" id="ans-2" class="input-box" oninput="moveNext(this, 'ans-3')">
+                <input type="text" maxlength="1" id="ans-3" class="input-box">
+            </div>
+        </div>
+
+        <div id="msg" class="text-center h-6 my-6 font-bold text-sm"></div>
+
+        <!-- Actions -->
+        <button onclick="validate()" id="check-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white title-font text-xl py-4 rounded-2xl shadow-lg transition active:scale-95 mb-6">
+            PERIKSA
+        </button>
+
+        <!-- Footer -->
+        <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+            <button id="prev-btn" onclick="nav(-1)" class="nav-btn text-slate-400 flex items-center gap-2">
+                ⬅ <span id="lbl-prev">Kembali</span>
+            </button>
+            <button id="next-btn" onclick="nav(1)" class="nav-btn text-slate-400 flex items-center gap-2">
+                <span id="lbl-next">Lanjut</span> ➡
+            </button>
+        </div>
+
+        <!-- Win Overlay -->
+        <div id="win-screen" class="hidden absolute inset-0 bg-white rounded-[2.5rem] z-50 flex flex-col items-center justify-center text-center p-10">
+            <div class="text-8xl mb-4">🏆</div>
+            <h2 id="win-title" class="title-font text-3xl text-indigo-600 mb-2">Hebat Sekali!</h2>
+            <p id="win-desc" class="text-slate-500 mb-8">Kamu menyelesaikan semua soal bersusun.</p>
+            <button onclick="location.reload()" class="bg-indigo-600 text-white title-font px-8 py-3 rounded-xl">MAIN LAGI</button>
+        </div>
+    </div>
+
+    <script>
+        let curLevel = 1;
+        let lang = 'id';
+        let questions = [];
+
+        const texts = {
+            id: {
+                instruct: "Lengkapi kotak jawaban di bawah:",
+                check: "PERIKSA JAWABAN",
+                prev: "Kembali",
+                next: "Lanjut",
+                sedang: "TINGKAT: SEDANG",
+                sulit: "TINGKAT: SULIT",
+                winT: "Hebat Sekali!",
+                winD: "Kamu menyelesaikan semua soal bersusun.",
+                correct: "Jawaban Benar! ✨",
+                wrong: "Masih salah, coba lagi! ❌",
+                incomplete: "Isi semua kotak dulu!"
+            },
+            en: {
+                instruct: "Fill in the answer boxes below:",
+                check: "CHECK ANSWER",
+                prev: "Back",
+                next: "Next",
+                sedang: "LEVEL: MEDIUM",
+                sulit: "LEVEL: HARD",
+                winT: "Excellent!",
+                winD: "You've completed all stacked math problems.",
+                correct: "Correct Answer! ✨",
+                wrong: "Not right yet, try again! ❌",
+                incomplete: "Fill all boxes first!"
+            }
+        };
+
+        function generateData() {
+            for(let i=1; i<=35; i++) {
+                let a, b, res;
+                if(i <= 15) { // Sedang: Ratusan (1x pinjam)
+                    res = Math.floor(Math.random() * 200) + 100;
+                    b = Math.floor(Math.random() * 300) + 100;
+                    a = res + b;
+                } else { // Sulit: Ratusan (2x pinjam / nol)
+                    a = Math.floor(Math.random() * 400) + 500;
+                    b = Math.floor(Math.random() * (a - 150)) + 100;
+                    res = a - b;
+                }
+                questions.push({ a, b, res });
+            }
+        }
+
+        function render() {
+            const q = questions[curLevel - 1];
+            const t = texts[lang];
+
+            // Update UI Labels
+            document.getElementById('instruct').innerText = t.instruct;
+            document.getElementById('check-btn').innerText = t.check;
+            document.getElementById('lbl-prev').innerText = t.prev;
+            document.getElementById('lbl-next').innerText = t.next;
+            document.getElementById('lvl-display').innerText = `LEVEL ${curLevel} / 35`;
+            document.getElementById('diff-tag').innerText = curLevel <= 15 ? t.sedang : t.sulit;
+            document.getElementById('win-title').innerText = t.winT;
+            document.getElementById('win-desc').innerText = t.winD;
+
+            // Render Number 1 Boxes
+            const n1s = q.a.toString().padStart(3, ' ').split('');
+            const g1 = document.getElementById('num1-grid');
+            g1.innerHTML = n1s.map(d => `<div class="digit-box">${d === ' ' ? '' : d}</div>`).join('');
+
+            // Render Number 2 Boxes
+            const n2s = q.b.toString().padStart(3, ' ').split('');
+            const g2 = document.getElementById('num2-grid');
+            g2.innerHTML = n2s.map(d => `<div class="digit-box">${d === ' ' ? '' : d}</div>`).join('');
+
+            // Clear Inputs
+            document.getElementById('ans-1').value = '';
+            document.getElementById('ans-2').value = '';
+            document.getElementById('ans-3').value = '';
+            document.getElementById('ans-1').focus();
+            document.getElementById('msg').innerText = '';
+
+            document.getElementById('prev-btn').disabled = curLevel === 1;
+            document.getElementById('next-btn').disabled = curLevel === 35;
+        }
+
+        function moveNext(el, nextId) {
+            if (el.value.length === 1) {
+                document.getElementById(nextId).focus();
+            }
+        }
+
+        function validate() {
+            const q = questions[curLevel - 1];
+            const t = texts[lang];
+            const d1 = document.getElementById('ans-1').value;
+            const d2 = document.getElementById('ans-2').value;
+            const d3 = document.getElementById('ans-3').value;
+
+            if (d1 === '' || d2 === '' || d3 === '') {
+                document.getElementById('msg').innerText = t.incomplete;
+                document.getElementById('msg').style.color = "#f59e0b";
+                return;
+            }
+
+            const userRes = parseInt(d1 + d2 + d3);
+            if (userRes === q.res) {
+                document.getElementById('msg').innerText = t.correct;
+                document.getElementById('msg').style.color = "#10b981";
+                setTimeout(() => {
+                    if (curLevel < 35) {
+                        curLevel++;
+                        render();
+                    } else {
+                        document.getElementById('win-screen').classList.remove('hidden');
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('msg').innerText = t.wrong;
+                document.getElementById('msg').style.color = "#ef4444";
+                document.getElementById('app').classList.add('shake');
+                setTimeout(() => document.getElementById('app').classList.remove('shake'), 500);
+            }
+        }
+
+        function nav(dir) {
+            curLevel += dir;
+            render();
+        }
+
+        function switchLang() {
+            lang = lang === 'id' ? 'en' : 'id';
+            render();
+        }
+
+        generateData();
+        render();
+    </script>
+</body>
+</html>
